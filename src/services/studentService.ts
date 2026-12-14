@@ -76,6 +76,14 @@ export const studentService = {
       ]);
       if (res.documents.length === 0) return localFallback;
       const doc: any = res.documents[0];
+      const rawProj = doc.projectsJson ? JSON.parse(doc.projectsJson) : [];
+      const projects = Array.isArray(rawProj) ? rawProj : (rawProj?.projects || []);
+      const certifications = doc.certificationsJson
+        ? JSON.parse(doc.certificationsJson)
+        : Array.isArray(rawProj)
+        ? []
+        : (rawProj?.certifications || []);
+
       const parsed: StudentProfileData = {
         $id: doc.$id,
         userId: doc.userId,
@@ -89,8 +97,8 @@ export const studentService = {
         bio: doc.bio || '',
         careerInterests: doc.careerInterestsJson ? JSON.parse(doc.careerInterestsJson) : [],
         preferredCareerPaths: doc.preferredCareerPathsJson ? JSON.parse(doc.preferredCareerPathsJson) : [],
-        projects: doc.projectsJson ? JSON.parse(doc.projectsJson) : [],
-        certifications: doc.certificationsJson ? JSON.parse(doc.certificationsJson) : [],
+        projects,
+        certifications,
         updatedAt: doc.$updatedAt || doc.updatedAt || new Date().toISOString(),
       };
       writeLocal(lsKey('profile', userId), parsed);
@@ -120,8 +128,10 @@ export const studentService = {
       bio: updated.bio,
       careerInterestsJson: JSON.stringify(updated.careerInterests),
       preferredCareerPathsJson: JSON.stringify(updated.preferredCareerPaths),
-      projectsJson: JSON.stringify(updated.projects),
-      certificationsJson: JSON.stringify(updated.certifications),
+      projectsJson: JSON.stringify({
+        projects: updated.projects,
+        certifications: updated.certifications,
+      }),
       updatedAt: updated.updatedAt,
     };
 

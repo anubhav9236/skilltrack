@@ -157,7 +157,6 @@ async function run() {
     { type: 'string', key: 'careerInterestsJson', size: 2000, required: false },
     { type: 'string', key: 'preferredCareerPathsJson', size: 2000, required: false },
     { type: 'string', key: 'projectsJson', size: 8000, required: false },
-    { type: 'string', key: 'certificationsJson', size: 5000, required: false },
     { type: 'string', key: 'updatedAt', size: 50, required: false },
   ]);
 
