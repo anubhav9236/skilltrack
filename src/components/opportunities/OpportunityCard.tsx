@@ -3,17 +3,16 @@ import { Opportunity, ApplicationStatus } from '../../types/database';
 import { CategoryBadge, PriorityBadge } from '../common/Badge';
 import { QuickStatusMenu } from './QuickStatusMenu';
 import { formatDate, getDeadlineStatus, cn } from '../../lib/utils';
-import { 
-  Bookmark, 
-  ExternalLink, 
-  Calendar, 
-  Building2, 
-  MoreVertical, 
-  Pencil, 
-  Trash2, 
+import {
+  Bookmark,
+  ExternalLink,
+  Calendar,
+  Building2,
+  Pencil,
+  Trash2,
   Eye,
-  FileText
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface OpportunityCardProps {
   opportunity: Opportunity;
@@ -35,8 +34,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const deadlineInfo = getDeadlineStatus(opportunity.deadline);
 
   return (
-    <div className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between relative group border border-slate-800 transition-all duration-300">
-      {/* Top Bar: Category, Priority, Bookmark */}
+    <div className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between relative group border border-slate-200 dark:border-slate-800 transition-all duration-300">
       <div>
         <div className="flex items-center justify-between gap-2 mb-3.5">
           <div className="flex items-center gap-2 flex-wrap">
@@ -44,51 +42,47 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             <PriorityBadge priority={opportunity.priority} />
           </div>
 
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onToggleSave(opportunity.$id)}
-              className={cn(
-                'p-2 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500',
-                opportunity.isSaved
-                  ? 'text-amber-400 bg-amber-950/40 border border-amber-800/60 shadow-sm shadow-amber-500/10'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-              )}
-              title={opportunity.isSaved ? 'Remove bookmark' : 'Bookmark opportunity'}
-              aria-label={opportunity.isSaved ? 'Bookmarked' : 'Not bookmarked'}
-            >
-              <Bookmark className={cn('w-4 h-4', opportunity.isSaved && 'fill-amber-400')} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onToggleSave(opportunity.$id)}
+            className={cn(
+              'p-2 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500',
+              opportunity.isSaved
+                ? 'text-amber-600 dark:text-amber-400 bg-amber-500/15 border border-amber-500/30'
+                : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+            )}
+            title={opportunity.isSaved ? 'Remove bookmark' : 'Bookmark opportunity'}
+            aria-label={opportunity.isSaved ? 'Bookmarked' : 'Not bookmarked'}
+          >
+            <Bookmark className={cn('w-4 h-4', opportunity.isSaved && 'fill-amber-500 dark:fill-amber-400')} />
+          </button>
         </div>
 
-        {/* Title & Organization */}
         <div className="mb-3">
-          <h4 
-            onClick={() => onView(opportunity)}
-            className="text-base sm:text-lg font-bold text-white group-hover:text-indigo-300 transition-colors cursor-pointer line-clamp-1"
+          <Link
+            to={`/opportunities/${opportunity.$id}`}
+            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors line-clamp-1 block"
             title={opportunity.title}
           >
             {opportunity.title}
-          </h4>
-          <div className="flex items-center gap-1.5 mt-1 text-xs text-slate-400">
-            <Building2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-            <span className="font-medium text-slate-300 truncate">{opportunity.organization}</span>
+          </Link>
+          <div className="flex items-center gap-1.5 mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <Building2 className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+            <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
+              {opportunity.organization}
+            </span>
           </div>
         </div>
 
-        {/* Description snippet */}
-        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-4">
+        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed mb-4">
           {opportunity.description || 'No description provided.'}
         </p>
       </div>
 
-      {/* Bottom Section: Deadline & Status & Actions */}
-      <div className="pt-3.5 border-t border-slate-800/80 space-y-3">
-        {/* Deadline & Countdown Pill */}
+      <div className="pt-3.5 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
         <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+          <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+            <Calendar className="w-3.5 h-3.5 shrink-0" />
             <span>{formatDate(opportunity.deadline)}</span>
           </div>
 
@@ -97,7 +91,6 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           </span>
         </div>
 
-        {/* Status Dropdown & Action Buttons */}
         <div className="flex items-center justify-between gap-2 pt-1">
           <QuickStatusMenu
             currentStatus={opportunity.status}
@@ -110,8 +103,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
                 href={opportunity.applicationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 text-slate-400 hover:text-indigo-400 hover:bg-slate-800 rounded-lg transition-colors"
-                title="Open Application Website"
+                className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                title="Open Official Application Link"
               >
                 <ExternalLink className="w-4 h-4" />
               </a>
@@ -120,8 +113,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             <button
               type="button"
               onClick={() => onView(opportunity)}
-              className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
-              title="View full details"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+              title="Quick view"
             >
               <Eye className="w-4 h-4" />
             </button>
@@ -129,7 +122,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             <button
               type="button"
               onClick={() => onEdit(opportunity)}
-              className="p-1.5 text-slate-400 hover:text-indigo-300 hover:bg-slate-800 rounded-lg transition-colors"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
               title="Edit opportunity"
             >
               <Pencil className="w-4 h-4" />
@@ -138,7 +131,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             <button
               type="button"
               onClick={() => onDelete(opportunity.$id)}
-              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
               title="Delete opportunity"
             >
               <Trash2 className="w-4 h-4" />

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skilltrack-seven-blush.vercel.app/sitemap.xml

@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { ID } from 'appwrite';
 import { account, isAppwriteConfigured } from '../lib/appwrite';
-import { UserProfile } from '../types/database';
-import { DEMO_USER } from '../services/mockData';
+import { UserProfile, UserRole } from '../types/database';
+import { DEMO_ADMIN_USER, DEMO_USER } from '../services/mockData';
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -13,34 +13,50 @@ interface AuthContextType {
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   enterDemoMode: () => void;
+  enterDemoAdminMode: () => void;
+  updateUserName: (name: string) => Promise<void>;
   clearError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function resolveAppwriteRole(currentUser: any): UserRole {
+  if (Array.isArray(currentUser?.labels) && currentUser.labels.includes('admin')) {
+    return 'admin';
+  }
+  if (currentUser?.prefs?.role === 'admin') {
+    return 'admin';
+  }
+  return 'student';
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const authEpochRef = useRef<number>(0);
 
-  // Initialize session on mount
   useEffect(() => {
+    const epoch = ++authEpochRef.current;
+
     async function checkCurrentSession() {
       setLoading(true);
       setError(null);
 
-      // Check if user previously saved demo mode in session
       const storedDemo = localStorage.getItem('skilltrack_demo_mode');
+      const storedDemoRole = localStorage.getItem('skilltrack_demo_role');
       if (storedDemo === 'true') {
-        setUser(DEMO_USER);
+        if (authEpochRef.current !== epoch) return;
+        const allowDemoAdmin = !isAppwriteConfigured() && storedDemoRole === 'admin';
+        setUser(allowDemoAdmin ? DEMO_ADMIN_USER : DEMO_USER);
         setIsDemoMode(true);
         setLoading(false);
         return;
       }
 
       if (!isAppwriteConfigured()) {
-        // Appwrite not configured yet: Start in Demo Mode so reviewer can explore instantly
+        if (authEpochRef.current !== epoch) return;
         setUser(DEMO_USER);
         setIsDemoMode(true);
         setLoading(false);
@@ -48,19 +64,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       try {
-        const currentUser = await account.get();
+        const currentUser: any = await account.get();
+        if (authEpochRef.current !== epoch) return;
         setUser({
           $id: currentUser.$id,
           name: currentUser.name,
           email: currentUser.email,
           emailVerification: currentUser.emailVerification,
+          role: resolveAppwriteRole(currentUser),
         });
         setIsDemoMode(false);
-      } catch (err: any) {
-        // 401 indicates no active session
+      } catch {
+        if (authEpochRef.current !== epoch) return;
         setUser(null);
       } finally {
-        setLoading(false);
+        if (authEpochRef.current === epoch) {
+          setLoading(false);
+        }
       }
     }
 
@@ -68,24 +88,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string) => {
+    authEpochRef.current++;
     setLoading(true);
     setError(null);
 
     if (!isAppwriteConfigured()) {
-      // If user enters any credentials in demo mode
       setUser({
         $id: 'user-' + Math.random().toString(36).substring(2, 9),
         name: email.split('@')[0],
         email,
+        role: 'student',
       });
       setIsDemoMode(true);
       localStorage.setItem('skilltrack_demo_mode', 'true');
+      localStorage.setItem('skilltrack_demo_role', 'student');
       setLoading(false);
       return;
     }
 
     try {
-      // First delete any lingering current session to avoid 409 conflict
       try {
         await account.deleteSession('current');
       } catch {
@@ -93,15 +114,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       await account.createEmailPasswordSession(email, password);
-      const currentUser = await account.get();
+      const currentUser: any = await account.get();
       setUser({
         $id: currentUser.$id,
         name: currentUser.name,
         email: currentUser.email,
         emailVerification: currentUser.emailVerification,
+        role: resolveAppwriteRole(currentUser),
       });
       setIsDemoMode(false);
       localStorage.removeItem('skilltrack_demo_mode');
+      localStorage.removeItem('skilltrack_demo_role');
     } catch (err: any) {
       console.error('[AuthContext] Login failed:', err);
       const msg = err?.message || 'Login failed. Please verify your credentials and try again.';
@@ -113,6 +136,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const register = async (name: string, email: string, password: string) => {
+    authEpochRef.current++;
     setLoading(true);
     setError(null);
 
@@ -121,28 +145,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         $id: 'user-' + Math.random().toString(36).substring(2, 9),
         name: name.trim(),
         email: email.trim(),
+        role: 'student',
       });
       setIsDemoMode(true);
       localStorage.setItem('skilltrack_demo_mode', 'true');
+      localStorage.setItem('skilltrack_demo_role', 'student');
       setLoading(false);
       return;
     }
 
     try {
-      // 1. Create Appwrite Account
       await account.create(ID.unique(), email, password, name);
-      // 2. Immediately establish session for seamless UX
       await account.createEmailPasswordSession(email, password);
-      // 3. Fetch user details
-      const currentUser = await account.get();
+      const currentUser: any = await account.get();
       setUser({
         $id: currentUser.$id,
         name: currentUser.name,
         email: currentUser.email,
         emailVerification: currentUser.emailVerification,
+        role: resolveAppwriteRole(currentUser),
       });
       setIsDemoMode(false);
       localStorage.removeItem('skilltrack_demo_mode');
+      localStorage.removeItem('skilltrack_demo_role');
     } catch (err: any) {
       console.error('[AuthContext] Registration failed:', err);
       const msg = err?.message || 'Registration failed. Please check your details.';
@@ -154,6 +179,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    authEpochRef.current++;
     setLoading(true);
     try {
       if (isAppwriteConfigured() && !isDemoMode) {
@@ -165,14 +191,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(null);
       setIsDemoMode(false);
       localStorage.removeItem('skilltrack_demo_mode');
+      localStorage.removeItem('skilltrack_demo_role');
       setLoading(false);
     }
   };
 
   const enterDemoMode = () => {
+    authEpochRef.current++;
+    setError(null);
     setUser(DEMO_USER);
     setIsDemoMode(true);
+    setLoading(false);
     localStorage.setItem('skilltrack_demo_mode', 'true');
+    localStorage.setItem('skilltrack_demo_role', 'student');
+  };
+
+  const enterDemoAdminMode = () => {
+    if (isAppwriteConfigured()) {
+      return;
+    }
+    authEpochRef.current++;
+    setError(null);
+    setUser(DEMO_ADMIN_USER);
+    setIsDemoMode(true);
+    setLoading(false);
+    localStorage.setItem('skilltrack_demo_mode', 'true');
+    localStorage.setItem('skilltrack_demo_role', 'admin');
+  };
+
+  const updateUserName = async (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed || !user) return;
+    if (isAppwriteConfigured() && !isDemoMode) {
+      try {
+        await account.updateName(trimmed);
+      } catch {
+        // non-blocking if offline
+      }
+    }
+    setUser((prev) => (prev ? { ...prev, name: trimmed } : prev));
   };
 
   const clearError = () => setError(null);
@@ -188,6 +245,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         logout,
         enterDemoMode,
+        enterDemoAdminMode,
+        updateUserName,
         clearError,
       }}
     >

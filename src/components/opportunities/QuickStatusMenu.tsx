@@ -10,13 +10,15 @@ interface QuickStatusMenuProps {
   disabled?: boolean;
 }
 
-const ALL_STATUSES: ApplicationStatus[] = [
+export const ALL_APPLICATION_STATUSES: ApplicationStatus[] = [
   'Interested',
-  'Planning',
+  'Planning to Apply',
   'Applied',
-  'Shortlisted',
+  'Under Review',
+  'Interview',
   'Selected',
   'Rejected',
+  'Withdrawn',
 ];
 
 export const QuickStatusMenu: React.FC<QuickStatusMenuProps> = ({
@@ -52,17 +54,17 @@ export const QuickStatusMenu: React.FC<QuickStatusMenuProps> = ({
         aria-haspopup="true"
       >
         <StatusBadge status={currentStatus} />
-        <span className="p-0.5 rounded-full text-slate-400 group-hover:text-slate-200 transition-colors bg-slate-800/80 border border-slate-700/60">
+        <span className="p-0.5 rounded-full text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60">
           <ChevronDown className={cn('w-3 h-3 transition-transform', isOpen && 'rotate-180')} />
         </span>
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-44 rounded-xl bg-slate-800 border border-slate-700 shadow-2xl py-1.5 z-30 animate-fade-in focus:outline-none">
-          <div className="px-3 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-700/50 mb-1">
+        <div className="absolute left-0 mt-2 w-48 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 z-30 animate-fade-in focus:outline-none">
+          <div className="px-3 py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-slate-700/50 mb-1">
             Change Status
           </div>
-          {ALL_STATUSES.map((status) => {
+          {ALL_APPLICATION_STATUSES.map((status) => {
             const isSelected = status === currentStatus;
             return (
               <button
@@ -74,13 +76,13 @@ export const QuickStatusMenu: React.FC<QuickStatusMenuProps> = ({
                 }}
                 className={cn(
                   'w-full flex items-center justify-between px-3 py-1.5 text-xs text-left transition-colors',
-                  isSelected 
-                    ? 'bg-indigo-600/20 text-indigo-300 font-semibold' 
-                    : 'text-slate-300 hover:bg-slate-700/60 hover:text-white'
+                  isSelected
+                    ? 'bg-indigo-50 dark:bg-indigo-600/20 text-indigo-700 dark:text-indigo-300 font-semibold'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-white'
                 )}
               >
                 <span>{status}</span>
-                {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400" />}
+                {isSelected && <Check className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />}
               </button>
             );
           })}

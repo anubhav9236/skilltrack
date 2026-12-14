@@ -1,9 +1,23 @@
-import { Opportunity } from '../types/database';
+import {
+  AcademicRecord,
+  Opportunity,
+  SkillAssessment,
+  StudentProfileData,
+  UserProfile,
+} from '../types/database';
 
-export const DEMO_USER = {
+export const DEMO_USER: UserProfile = {
   $id: 'demo-user-123',
   name: 'Alex Rivera',
   email: 'alex.rivera@university.edu',
+  role: 'student',
+};
+
+export const DEMO_ADMIN_USER: UserProfile = {
+  $id: 'demo-admin-999',
+  name: 'Platform Admin (Demo)',
+  email: 'admin@skilltrack.edu',
+  role: 'admin',
 };
 
 export const INITIAL_MOCK_OPPORTUNITIES: Opportunity[] = [
@@ -14,10 +28,11 @@ export const INITIAL_MOCK_OPPORTUNITIES: Opportunity[] = [
     title: 'Appwrite Databases Global Hackathon 2026',
     organization: 'Appwrite',
     category: 'Hackathon',
-    description: 'Build innovative web and mobile apps leveraging the new Appwrite TablesDB architecture with modern cloud persistence.',
+    description:
+      'Build innovative web and mobile apps leveraging the Appwrite TablesDB architecture with modern cloud persistence.',
     applicationUrl: 'https://dev.to/challenges/appwrite',
-    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 4).toISOString().split('T')[0], // 4 days left
-    status: 'In Progress' as any, // Will normalize to Planning/Applied
+    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 4).toISOString().split('T')[0],
+    status: 'Applied',
     priority: 'High',
     notes: 'Submitted initial proposal; finalizing frontend integration with TablesDB SDK and Vite.',
     isSaved: true,
@@ -26,13 +41,14 @@ export const INITIAL_MOCK_OPPORTUNITIES: Opportunity[] = [
     $id: 'opp-2',
     $createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 15).toISOString(),
     userId: 'demo-user-123',
-    title: 'Google Summer of Code (GSoC) 2026',
+    title: 'Google Summer of Code (GSoC)',
     organization: 'Google Open Source',
     category: 'Open Source',
-    description: 'Global program focused on bringing new contributors into open source software development. Mentored by leading OSS foundations.',
+    description:
+      'Global program focused on bringing new contributors into open source software development. Mentored by leading OSS foundations.',
     applicationUrl: 'https://summerofcode.withgoogle.com',
-    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 18).toISOString().split('T')[0], // 18 days left
-    status: 'Planning',
+    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 18).toISOString().split('T')[0],
+    status: 'Planning to Apply',
     priority: 'High',
     notes: 'Reviewed organization list. Selected CNCF and Kubernetes project proposals.',
     isSaved: true,
@@ -41,13 +57,14 @@ export const INITIAL_MOCK_OPPORTUNITIES: Opportunity[] = [
     $id: 'opp-3',
     $createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 8).toISOString(),
     userId: 'demo-user-123',
-    title: 'Software Engineering Summer Intern 2027',
+    title: 'Software Engineering Summer Intern',
     organization: 'Stripe',
     category: 'Internship',
-    description: 'Work with engineering teams building financial infrastructure for the internet. Core backend systems and developer tooling.',
+    description:
+      'Work with engineering teams building financial infrastructure for the internet. Core backend systems and developer tooling.',
     applicationUrl: 'https://stripe.com/jobs/university',
-    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 2).toISOString().split('T')[0], // 2 days left (Urgent!)
-    status: 'Applied',
+    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 2).toISOString().split('T')[0],
+    status: 'Under Review',
     priority: 'High',
     notes: 'Submitted resume and referral. Completed online assessment.',
     isSaved: true,
@@ -59,12 +76,13 @@ export const INITIAL_MOCK_OPPORTUNITIES: Opportunity[] = [
     title: 'Grace Hopper Celebration Student Scholarship',
     organization: 'AnitaB.org',
     category: 'Scholarship',
-    description: 'Full registration, travel, and lodging grant for undergraduate and graduate students to attend the annual GHC conference.',
+    description:
+      'Full registration, travel, and lodging grant for undergraduate and graduate students to attend the annual GHC conference.',
     applicationUrl: 'https://ghc.anitab.org/attend/scholarships',
     deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString().split('T')[0],
-    status: 'Shortlisted',
+    status: 'Interview',
     priority: 'Medium',
-    notes: 'Semi-finalist interview scheduled for next month. Prepared personal essay on women in systems engineering.',
+    notes: 'Semi-finalist interview scheduled for next month. Prepared personal essay on systems engineering.',
     isSaved: false,
   },
   {
@@ -74,24 +92,26 @@ export const INITIAL_MOCK_OPPORTUNITIES: Opportunity[] = [
     title: 'AWS Certified Cloud Practitioner (Student Voucher)',
     organization: 'Amazon Web Services',
     category: 'Certification',
-    description: 'Foundational cloud certification assessing overall understanding of the AWS Cloud platform, services, and security.',
+    description:
+      'Foundational cloud certification assessing overall understanding of the AWS Cloud platform, services, and security.',
     applicationUrl: 'https://aws.amazon.com/certification/certified-cloud-practitioner',
-    deadline: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString().split('T')[0], // Expired 3 days ago
+    deadline: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString().split('T')[0],
     status: 'Selected',
     priority: 'Medium',
-    notes: 'Exam passed with score of 890! Credential added to LinkedIn profile.',
+    notes: 'Exam passed with verified score. Credential added to profile.',
     isSaved: false,
   },
   {
     $id: 'opp-6',
     $createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
     userId: 'demo-user-123',
-    title: 'Major League Hacking (MLH) Fellowship 2026',
+    title: 'Major League Hacking (MLH) Fellowship',
     organization: 'Major League Hacking',
-    category: 'Open Source',
-    description: '12-week remote internship alternative where students contribute to major open source libraries used by millions of developers.',
+    category: 'Student Program',
+    description:
+      '12-week remote internship alternative where students contribute to major open source libraries used by millions of developers.',
     applicationUrl: 'https://fellowship.mlh.io',
-    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString().split('T')[0], // Exactly 7 days left
+    deadline: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString().split('T')[0],
     status: 'Interested',
     priority: 'High',
     notes: 'Polishing GitHub profile and open source PR portfolio.',
@@ -104,12 +124,153 @@ export const INITIAL_MOCK_OPPORTUNITIES: Opportunity[] = [
     title: 'Microsoft Explore Undergraduate Internship',
     organization: 'Microsoft',
     category: 'Internship',
-    description: 'Rotational 12-week program designed for first and second-year college students to explore both Software Engineering and Product Management.',
+    description:
+      'Rotational 12-week program designed for first and second-year college students to explore both Software Engineering and Product Management.',
     applicationUrl: 'https://careers.microsoft.com/students',
-    deadline: new Date(Date.now() - 1000 * 60 * 60 * 24 * 14).toISOString().split('T')[0], // Expired
+    deadline: new Date(Date.now() - 1000 * 60 * 60 * 24 * 14).toISOString().split('T')[0],
     status: 'Rejected',
     priority: 'Low',
     notes: 'Did not advance past final round. Re-apply next year for SWE intern track.',
     isSaved: false,
-  }
+  },
+];
+
+export const DEMO_PROFILE_SEED: StudentProfileData = {
+  userId: 'demo-user-123',
+  name: 'Alex Rivera',
+  email: 'alex.rivera@university.edu',
+  college: 'State Institute of Technology',
+  course: 'B.Tech in Computer Science & Engineering',
+  semester: 'Semester 5',
+  graduationYear: '2027',
+  gradingScale: '10-point',
+  bio: 'Undergraduate CS student exploring full-stack engineering, cloud databases, and open-source developer tools. (Sample Demo Profile)',
+  careerInterests: ['Full-Stack Web', 'Cloud Architecture', 'Open Source'],
+  preferredCareerPaths: ['Full-Stack Developer', 'Cloud & DevOps'],
+  projects: [
+    {
+      id: 'proj-1',
+      title: 'Campus Event & Study Hub',
+      description: 'Full-stack React + TypeScript student collaboration portal with role-based auth.',
+      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Appwrite'],
+      url: 'https://github.com/example/campus-hub',
+      completedDate: '2026-09-15',
+    },
+  ],
+  certifications: [
+    {
+      id: 'cert-1',
+      title: 'AWS Certified Cloud Practitioner',
+      issuer: 'Amazon Web Services',
+      issueDate: '2026-10-10',
+      credentialUrl: 'https://aws.amazon.com/certification/',
+    },
+  ],
+  updatedAt: new Date().toISOString(),
+};
+
+export const DEMO_ACADEMIC_SEED: AcademicRecord[] = [
+  {
+    $id: 'acad-1',
+    userId: 'demo-user-123',
+    semester: 'Semester 3',
+    subjectCode: 'CS301',
+    subjectName: 'Data Structures & Algorithms',
+    credits: 4,
+    marksObtained: 86,
+    maxMarks: 100,
+    grade: 'A',
+    gradePoints: 9.0,
+    recordedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 180).toISOString(),
+  },
+  {
+    $id: 'acad-2',
+    userId: 'demo-user-123',
+    semester: 'Semester 3',
+    subjectCode: 'CS302',
+    subjectName: 'Discrete Mathematics',
+    credits: 3,
+    marksObtained: 68,
+    maxMarks: 100,
+    grade: 'B',
+    gradePoints: 7.0,
+    recordedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 180).toISOString(),
+  },
+  {
+    $id: 'acad-3',
+    userId: 'demo-user-123',
+    semester: 'Semester 4',
+    subjectCode: 'CS401',
+    subjectName: 'Database Management Systems',
+    credits: 4,
+    marksObtained: 91,
+    maxMarks: 100,
+    grade: 'A+',
+    gradePoints: 9.5,
+    recordedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 60).toISOString(),
+  },
+  {
+    $id: 'acad-4',
+    userId: 'demo-user-123',
+    semester: 'Semester 4',
+    subjectCode: 'CS402',
+    subjectName: 'Operating Systems',
+    credits: 4,
+    marksObtained: 74,
+    maxMarks: 100,
+    grade: 'B+',
+    gradePoints: 8.0,
+    recordedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 60).toISOString(),
+  },
+];
+
+export const DEMO_SKILLS_SEED: SkillAssessment[] = [
+  {
+    $id: 'skill-1',
+    userId: 'demo-user-123',
+    skillName: 'React & TypeScript',
+    category: 'Technical',
+    proficiency: 82,
+    targetLevel: 90,
+    source: 'self-reported',
+    sourceLabel: 'Student Self-Assessment',
+    assessmentDate: '2026-11-20',
+    evidenceNote: 'Built 2 frontend apps using TypeScript and Vite.',
+  },
+  {
+    $id: 'skill-2',
+    userId: 'demo-user-123',
+    skillName: 'Algorithms & Complexity',
+    category: 'Problem Solving',
+    proficiency: 75,
+    targetLevel: 85,
+    source: 'verified-assessment',
+    sourceLabel: 'SkillTrack Diagnostic Quiz',
+    assessmentDate: '2026-12-01',
+    evidenceNote: 'Scored 3/4 on Problem Solving & Complexity diagnostic check.',
+  },
+  {
+    $id: 'skill-3',
+    userId: 'demo-user-123',
+    skillName: 'Technical Communication',
+    category: 'Communication',
+    proficiency: 65,
+    targetLevel: 85,
+    source: 'self-reported',
+    sourceLabel: 'Student Self-Assessment',
+    assessmentDate: '2026-11-18',
+    evidenceNote: 'Practicing STAR interview storytelling.',
+  },
+  {
+    $id: 'skill-4',
+    userId: 'demo-user-123',
+    skillName: 'SQL & Data Modeling',
+    category: 'Programming',
+    proficiency: 88,
+    targetLevel: 90,
+    source: 'verified-assessment',
+    sourceLabel: 'Coursework & DB Lab Grade',
+    assessmentDate: '2026-10-15',
+    evidenceNote: '91% in Database Management Systems coursework.',
+  },
 ];

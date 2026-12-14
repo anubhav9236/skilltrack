@@ -1,17 +1,16 @@
 import React from 'react';
 import { OpportunityCategory, ApplicationStatus, OpportunityPriority } from '../../types/database';
 import { getCategoryBadge, getStatusBadge, getPriorityBadge, cn } from '../../lib/utils';
-import { 
-  Trophy, 
-  Briefcase, 
-  GraduationCap, 
-  Award, 
-  GitBranch, 
-  Clock, 
-  CheckCircle2, 
-  XCircle, 
-  AlertCircle,
-  HelpCircle
+import {
+  Trophy,
+  Briefcase,
+  GraduationCap,
+  Award,
+  GitBranch,
+  BookOpen,
+  Zap,
+  Users,
+  HelpCircle,
 } from 'lucide-react';
 
 interface CategoryBadgeProps {
@@ -20,10 +19,10 @@ interface CategoryBadgeProps {
   showIcon?: boolean;
 }
 
-export const CategoryBadge: React.FC<CategoryBadgeProps> = ({ 
-  category, 
+export const CategoryBadge: React.FC<CategoryBadgeProps> = ({
+  category,
   className,
-  showIcon = true 
+  showIcon = true,
 }) => {
   const style = getCategoryBadge(category);
 
@@ -39,6 +38,12 @@ export const CategoryBadge: React.FC<CategoryBadgeProps> = ({
         return <Award className="w-3.5 h-3.5" />;
       case 'Open Source':
         return <GitBranch className="w-3.5 h-3.5" />;
+      case 'Online Course':
+        return <BookOpen className="w-3.5 h-3.5" />;
+      case 'Competition':
+        return <Zap className="w-3.5 h-3.5" />;
+      case 'Student Program':
+        return <Users className="w-3.5 h-3.5" />;
       default:
         return <HelpCircle className="w-3.5 h-3.5" />;
     }
@@ -67,10 +72,10 @@ interface StatusBadgeProps {
   showDot?: boolean;
 }
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({ 
-  status, 
+export const StatusBadge: React.FC<StatusBadgeProps> = ({
+  status,
   className,
-  showDot = true 
+  showDot = true,
 }) => {
   const style = getStatusBadge(status);
 
@@ -84,9 +89,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         className
       )}
     >
-      {showDot && (
-        <span className={cn('w-2 h-2 rounded-full animate-pulse', style.dot)} />
-      )}
+      {showDot && <span className={cn('w-2 h-2 rounded-full', style.dot)} />}
       <span>{status}</span>
     </span>
   );
