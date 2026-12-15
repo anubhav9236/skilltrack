@@ -9,6 +9,7 @@ import { UpcomingDeadlineList } from '../components/dashboard/UpcomingDeadlineLi
 import { RecentOpportunitiesList } from '../components/dashboard/RecentOpportunitiesList';
 import { OpportunityForm } from '../components/opportunities/OpportunityForm';
 import { OpportunityDetailsModal } from '../components/opportunities/OpportunityDetailsModal';
+import { PageSkeleton } from '../components/common/Skeleton';
 import { SeoHead } from '../components/common/SeoHead';
 import { Opportunity, OpportunityInput } from '../types/database';
 import { Button } from '../components/common/Button';
@@ -22,6 +23,7 @@ import {
   Calendar,
   GraduationCap,
   Plus,
+  RefreshCw,
   Sparkles,
   TrendingUp,
   UserCircle,
@@ -34,11 +36,13 @@ export const DashboardPage: React.FC = () => {
   const {
     opportunities,
     stats,
+    loading: oppLoading,
     error,
     addOpportunity,
     editOpportunity,
     toggleSave,
     changeStatus,
+    refreshOpportunities,
   } = useOpportunities();
   const {
     profile,
@@ -50,6 +54,7 @@ export const DashboardPage: React.FC = () => {
     recommendedResources,
     weeklyActivity,
     learningProgress,
+    loading: studentLoading,
   } = useStudent();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -67,7 +72,6 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
-  // Real monthly progress count (last 30 days across all user records)
   const monthlyActionsCount = useMemo(() => {
     const cutoff = Date.now() - 30 * 86400000;
     let count = 0;
@@ -91,7 +95,6 @@ export const DashboardPage: React.FC = () => {
     [weeklyActivity]
   );
 
-  // Real recent activities feed
   const recentActivities = useMemo(() => {
     const items: { id: string; title: string; detail: string; date: string; to: string }[] = [];
 
@@ -130,6 +133,10 @@ export const DashboardPage: React.FC = () => {
       .slice(0, 5);
   }, [opportunities, academicRecords, skillAssessments]);
 
+  if (oppLoading && studentLoading && opportunities.length === 0) {
+    return <PageSkeleton />;
+  }
+
   return (
     <div className="space-y-6">
       <SeoHead
@@ -138,25 +145,31 @@ export const DashboardPage: React.FC = () => {
         canonicalPath="/"
       />
 
-      {/* Welcome Banner */}
-      <section className="glass-panel rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-indigo-50 via-white to-purple-50 dark:from-indigo-950/60 dark:via-slate-900/80 dark:to-slate-900 border border-indigo-200/70 dark:border-indigo-900/40 relative overflow-hidden">
+      {/* Welcome Hero Banner */}
+      <section className="glass-panel rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-indigo-50/90 via-white to-purple-50/70 dark:from-indigo-950/60 dark:via-slate-900/90 dark:to-slate-900 border border-indigo-200/70 dark:border-indigo-900/40 relative overflow-hidden shadow-saas-sm">
+        <div
+          className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl pointer-events-none"
+          aria-hidden="true"
+        />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-400 text-xs font-semibold mb-3">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
-                {profile.course ? `${profile.course} · ${profile.semester || 'Active Term'}` : 'Student Performance & Career Hub'}
+                {profile.course
+                  ? `${profile.course} · ${profile.semester || 'Active Term'}`
+                  : 'Student Performance & Career Hub'}
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Welcome back, <span className="gradient-text">{profile.name || user?.name || 'Student'}</span>
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl leading-relaxed">
-              Monitor your academic grades, verified vs. self-reported skills, active applications, upcoming deadlines, and personalized learning steps from one workspace.
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+              Monitor your academic grades, verified vs. self-reported skills, active applications, upcoming deadlines, and personalized learning steps from one calm workspace.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Button onClick={() => setIsAddModalOpen(true)} icon={<Plus className="w-4 h-4" />}>
               Track Opportunity
             </Button>
@@ -175,22 +188,35 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-sm flex items-center justify-between gap-4">
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-sm flex flex-wrap items-center justify-between gap-4"
+        >
           <div>
             <p className="font-bold">Notice from Database Service:</p>
             <p className="text-xs mt-0.5">{error}</p>
           </div>
-          <Link
-            to="/setup"
-            className="shrink-0 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-lg transition-colors"
-          >
-            Configure TablesDB
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => refreshOpportunities()}
+              icon={<RefreshCw className="w-3.5 h-3.5" />}
+            >
+              Retry
+            </Button>
+            <Link
+              to="/setup"
+              className="text-xs font-semibold text-white bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-lg transition-colors"
+            >
+              Configure TablesDB
+            </Link>
+          </div>
         </div>
       )}
 
       {/* KPI Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Academic Standing"
           value={
@@ -205,7 +231,7 @@ export const DashboardPage: React.FC = () => {
               ? `${academicSummary.scaleLabel} · ${academicSummary.totalSubjects} subjects`
               : 'Enter semester marks to compute'
           }
-          icon={<GraduationCap className="w-6 h-6" />}
+          icon={<GraduationCap className="w-5 h-5" />}
           colorScheme="indigo"
           trend={{
             label:
@@ -220,7 +246,7 @@ export const DashboardPage: React.FC = () => {
           title="Active Applications"
           value={stats.inProgress}
           subtitle={`${stats.appliedCount} applied · ${stats.selectedCount} selected`}
-          icon={<Briefcase className="w-6 h-6" />}
+          icon={<Briefcase className="w-5 h-5" />}
           colorScheme="blue"
           trend={{
             label: `${stats.interviewCount} in interview/shortlist`,
@@ -232,7 +258,7 @@ export const DashboardPage: React.FC = () => {
           title="Saved Opportunities"
           value={stats.saved}
           subtitle={`${stats.total} total tracked items`}
-          icon={<Bookmark className="w-6 h-6" />}
+          icon={<Bookmark className="w-5 h-5" />}
           colorScheme="amber"
           trend={{
             label: `${recommendedOpportunities.length} verified matches in hub`,
@@ -244,7 +270,7 @@ export const DashboardPage: React.FC = () => {
           title="Upcoming Deadlines"
           value={stats.upcomingDeadlinesCount}
           subtitle="Due within the next 7 days"
-          icon={<Calendar className="w-6 h-6" />}
+          icon={<Calendar className="w-5 h-5" />}
           colorScheme={stats.upcomingDeadlinesCount > 0 ? 'rose' : 'emerald'}
           trend={{
             label: stats.upcomingDeadlinesCount > 0 ? 'Requires attention' : 'All deadlines clear',
@@ -256,10 +282,10 @@ export const DashboardPage: React.FC = () => {
       {/* Academic & Skill Overviews + Weekly Progress */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Skill Development Overview */}
-        <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+        <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   <Award className="w-4 h-4" />
                 </div>
@@ -280,36 +306,36 @@ export const DashboardPage: React.FC = () => {
             ) : (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40">
+                  <div className="p-3 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40">
                     <span className="text-slate-500 dark:text-slate-400 block">Verified Avg</span>
-                    <span className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
+                    <span className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">
                       {performanceAnalysis.avgVerified !== null ? `${performanceAnalysis.avgVerified}%` : '—'}
                     </span>
                     <span className="block text-[11px] text-slate-500">{performanceAnalysis.verifiedCount} verified</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40">
+                  <div className="p-3 rounded-xl bg-indigo-50/90 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40">
                     <span className="text-slate-500 dark:text-slate-400 block">Self-Reported Avg</span>
-                    <span className="text-lg font-extrabold text-indigo-700 dark:text-indigo-300">
+                    <span className="text-lg font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">
                       {performanceAnalysis.avgSelfReported !== null ? `${performanceAnalysis.avgSelfReported}%` : '—'}
                     </span>
                     <span className="block text-[11px] text-slate-500">{performanceAnalysis.selfReportedCount} self-rated</span>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2.5 pt-1">
                   {skillAssessments.slice(0, 3).map((s) => (
                     <div key={s.$id} className="text-xs">
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between mb-1 gap-2">
                         <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                           {s.skillName}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400 shrink-0">
+                        <span className="text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
                           {s.proficiency}% · {s.source === 'verified-assessment' ? 'Verified' : 'Self'}
                         </span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${
+                          className={`h-full rounded-full transition-all duration-300 ${
                             s.source === 'verified-assessment' ? 'bg-emerald-500' : 'bg-indigo-500'
                           }`}
                           style={{ width: `${s.proficiency}%` }}
@@ -332,15 +358,15 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Weekly & Monthly Activity Progress */}
-        <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+        <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-slate-900 dark:text-white">Weekly & Monthly Progress</h4>
+                  <h4 className="text-base font-bold text-slate-900 dark:text-white">Weekly &amp; Monthly Progress</h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400">Logged actions across modules</p>
                 </div>
               </div>
@@ -349,11 +375,15 @@ export const DashboardPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-2.5 mb-3 text-xs">
               <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
                 <span className="text-slate-500 dark:text-slate-400 block">Last 7 Days</span>
-                <span className="text-lg font-extrabold text-slate-900 dark:text-white">{weeklyActionsCount} actions</span>
+                <span className="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  {weeklyActionsCount} actions
+                </span>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
                 <span className="text-slate-500 dark:text-slate-400 block">Last 30 Days</span>
-                <span className="text-lg font-extrabold text-slate-900 dark:text-white">{monthlyActionsCount} actions</span>
+                <span className="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  {monthlyActionsCount} actions
+                </span>
               </div>
             </div>
 
@@ -363,7 +393,7 @@ export const DashboardPage: React.FC = () => {
                   <XAxis dataKey="label" stroke="#64748B" fontSize={11} tickLine={false} />
                   <YAxis stroke="#64748B" fontSize={11} allowDecimals={false} tickLine={false} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#6366F1" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="#6366F1" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -373,22 +403,22 @@ export const DashboardPage: React.FC = () => {
             to="/analytics"
             className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center justify-between hover:underline"
           >
-            <span>View Full Analytics & PDF Report</span>
+            <span>View Full Analytics &amp; PDF Report</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         {/* Learning Recommendations & Recent Activity */}
-        <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+        <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <div>
                   <h4 className="text-base font-bold text-slate-900 dark:text-white">Recommended Next Steps</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Based on your profile & gaps</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Based on your profile &amp; gaps</p>
                 </div>
               </div>
               <Link to="/recommendations" className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
@@ -401,7 +431,7 @@ export const DashboardPage: React.FC = () => {
                 <Link
                   key={resource.$id}
                   to="/resources"
-                  className="block p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-colors"
+                  className="block p-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600/60 transition-colors"
                 >
                   <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{resource.title}</p>
                   <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5 line-clamp-2">
@@ -412,7 +442,7 @@ export const DashboardPage: React.FC = () => {
 
               {recentActivities.length > 0 && (
                 <div className="pt-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                     Recent Activity
                   </p>
                   <div className="space-y-1.5">
@@ -420,10 +450,10 @@ export const DashboardPage: React.FC = () => {
                       <Link
                         key={act.id}
                         to={act.to}
-                        className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
+                        className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                       >
                         <span className="truncate">{act.title}</span>
-                        <span className="text-[10px] text-slate-400 shrink-0">{formatDate(act.date)}</span>
+                        <span className="text-[10px] text-slate-400 shrink-0 tabular-nums">{formatDate(act.date)}</span>
                       </Link>
                     ))}
                   </div>

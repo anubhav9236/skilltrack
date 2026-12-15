@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
-  const { login, enterDemoMode, enterDemoAdminMode, error, clearError } = useAuth();
+  const { login, enterDemoMode, enterDemoAdminMode, requestPasswordReset, error, clearError } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -26,6 +26,8 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
 
   const configured = isAppwriteConfigured();
 
@@ -58,6 +60,24 @@ export const LoginPage: React.FC = () => {
   const handleDemoAdminLogin = () => {
     enterDemoAdminMode();
     navigate('/admin');
+  };
+
+  const handlePasswordReset = async () => {
+    setFormError(null);
+    setResetNotice(null);
+    if (!email.trim()) {
+      setFormError('Enter your email address above first to request a password reset link.');
+      return;
+    }
+    setIsResetting(true);
+    try {
+      await requestPasswordReset(email);
+      setResetNotice('Password recovery email sent if an account exists for that address.');
+    } catch (err: any) {
+      setFormError(err?.message || 'Password recovery unavailable.');
+    } finally {
+      setIsResetting(false);
+    }
   };
 
   return (
@@ -118,13 +138,20 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
+            {resetNotice && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-xs">
+                {resetNotice}
+              </div>
+            )}
+
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-email"
                   type="email"
                   required
                   placeholder="student@university.edu"
@@ -136,12 +163,23 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={handlePasswordReset}
+                  disabled={isResetting}
+                  className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                >
+                  {isResetting ? 'Sending...' : 'Forgot password?'}
+                </button>
+              </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-password"
                   type="password"
                   required
                   placeholder="••••••••"
@@ -203,6 +241,8 @@ export const LoginPage: React.FC = () => {
       </div>
 
       <footer className="max-w-5xl w-full mx-auto px-4 pt-4 text-center text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-center gap-4 relative z-10">
+        <Link to="/welcome" className="hover:text-indigo-500">Home</Link>
+        <Link to="/pricing" className="hover:text-indigo-500">Pricing</Link>
         <Link to="/about" className="hover:text-indigo-500">About Us</Link>
         <Link to="/contact" className="hover:text-indigo-500">Contact</Link>
         <Link to="/privacy-policy" className="hover:text-indigo-500">Privacy Policy</Link>

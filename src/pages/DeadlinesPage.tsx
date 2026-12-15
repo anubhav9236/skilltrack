@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useOpportunities } from '../context/OpportunityContext';
 import { Opportunity, ApplicationStatus, OpportunityInput } from '../types/database';
 import { formatDate, getDeadlineStatus, getDaysLeft, cn } from '../lib/utils';
+import { safeHref } from '../lib/validation';
 import { CategoryBadge, PriorityBadge } from '../components/common/Badge';
 import { QuickStatusMenu } from '../components/opportunities/QuickStatusMenu';
 import { OpportunityDetailsModal } from '../components/opportunities/OpportunityDetailsModal';
@@ -256,9 +257,9 @@ export const DeadlinesPage: React.FC = () => {
                   />
 
                   <div className="flex items-center gap-1.5">
-                    {opp.applicationUrl && (
+                    {safeHref(opp.applicationUrl) && (
                       <a
-                        href={opp.applicationUrl}
+                        href={safeHref(opp.applicationUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-2 text-slate-500 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"

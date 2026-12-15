@@ -6,47 +6,57 @@
   :root {
     --bg-primary: #F8FAFC;
     --bg-secondary: #FFFFFF;
-    --card-bg: rgba(255, 255, 255, 0.9);
-    --border-color: rgba(226, 232, 240, 0.9);
+    --card-bg: rgba(255, 255, 255, 0.96);
+    --border-color: rgba(226, 232, 240, 0.95);
+    --focus-ring: #4F46E5;
   }
 
   .dark {
     --bg-primary: #0B1120;
     --bg-secondary: #0F172A;
-    --card-bg: rgba(15, 23, 42, 0.78);
+    --card-bg: rgba(15, 23, 42, 0.82);
     --border-color: rgba(51, 65, 85, 0.65);
+    --focus-ring: #818CF8;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--bg-primary);
     color: #0F172A;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .dark body {
-    background-color: #0b1120;
-    color: #f1f5f9;
+    background-color: #0B1120;
+    color: #F1F5F9;
+  }
+
+  /* Accessible keyboard focus indicator */
+  *:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: #CBD5E1;
+  border-radius: 9999px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
@@ -54,44 +64,47 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #94A3B8;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
 
-/* Glassmorphism utilities (light + dark aware) */
+/* SaaS Surface & Glassmorphism utilities (Light + Dark consistent) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--card-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .dark .glass-panel {
   background: rgba(15, 23, 42, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .glass-panel-hover {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .glass-panel-hover:hover {
   transform: translateY(-2px);
-  border-color: rgba(99, 102, 241, 0.45);
-  box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.12);
+  border-color: rgba(79, 70, 229, 0.38);
+  box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.14), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
 }
 
 .dark .glass-panel-hover:hover {
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.6), 0 8px 10px -6px rgba(99, 102, 241, 0.15);
+  border-color: rgba(129, 140, 248, 0.42);
+  box-shadow: 0 12px 28px -6px rgba(2, 6, 23, 0.65), 0 6px 12px -6px rgba(99, 102, 241, 0.18);
 }
 
 .glow-indigo {
-  box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 28px -6px rgba(79, 70, 229, 0.32);
 }
 
 .gradient-text {
@@ -104,6 +117,23 @@
   background: linear-gradient(135deg, #A5B4FC 0%, #818CF8 50%, #C084FC 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.page-enter {
+  animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useOpportunities } from '../../context/OpportunityContext';
 import { useStudent } from '../../context/StudentContext';
@@ -14,6 +14,7 @@ import {
   Briefcase,
   Calendar,
   Compass,
+  CreditCard,
   Database,
   LayoutDashboard,
   LogOut,
@@ -21,6 +22,7 @@ import {
   Sparkles,
   Target,
   UserCircle,
+  X,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -39,7 +41,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
   const { user, logout, isDemoMode } = useAuth();
   const { stats } = useOpportunities();
   const { unreadCount } = useStudent();
+  const navigate = useNavigate();
   const configured = isAppwriteConfigured();
+
+  const handleSignOut = async () => {
+    await logout();
+    onCloseMobile?.();
+    navigate('/login');
+  };
 
   const sections: { title: string; items: NavItem[] }[] = [
     {
@@ -101,6 +110,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
       title: 'Account & System',
       items: [
         { to: '/profile', label: 'Student Profile', icon: UserCircle },
+        { to: '/pricing', label: 'Plans & Pricing', icon: CreditCard },
         {
           to: '/setup',
           label: 'Appwrite TablesDB',
@@ -127,23 +137,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
   ];
 
   return (
-    <aside className="w-68 lg:w-64 bg-white dark:bg-slate-900/95 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between h-full select-none">
+    <aside className="w-72 lg:w-64 bg-white dark:bg-slate-900/95 border-r border-slate-200/90 dark:border-slate-800 flex flex-col justify-between h-full select-none">
       {/* Brand Header */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-5 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
+        <div className="h-16 px-5 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
           <NavLink to="/" onClick={onCloseMobile} className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/25 border border-indigo-400/30 group-hover:scale-105 transition-transform">
-              <Target className="w-6 h-6" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/25 border border-indigo-400/30 group-hover:scale-105 transition-transform">
+              <Target className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-none">
                 SkillTrack
               </h1>
-              <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+              <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
                 Student Career Suite
               </p>
             </div>
           </NavLink>
+
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Close navigation menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Navigation Sections */}
@@ -163,10 +184,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
                     onClick={onCloseMobile}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 group',
+                        'relative flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150 group',
                         isActive
-                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 border border-indigo-500/40'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-transparent'
+                          ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25 border border-indigo-500/40'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/90 dark:hover:bg-slate-800/70 border border-transparent'
                       )
                     }
                   >
@@ -187,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
                         {item.badge !== undefined && item.badge !== null && (
                           <span
                             className={cn(
-                              'px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0',
+                              'px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 tabular-nums',
                               isActive ? 'bg-white/20 text-white border-white/30' : item.badgeColor
                             )}
                           >
@@ -205,16 +226,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
       </div>
 
       {/* User Footer & Logout */}
-      <div className="p-3.5 border-t border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/60">
+      <div className="p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-900/70">
         {user ? (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <NavLink
               to="/profile"
               onClick={onCloseMobile}
-              className="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 hover:border-indigo-400 transition-colors"
+              className="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 hover:border-indigo-400 dark:hover:border-indigo-500/50 transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-indigo-600/15 dark:bg-indigo-600/30 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs uppercase shrink-0">
                   {user.name ? user.name.charAt(0) : 'U'}
                 </div>
                 <div className="min-w-0">
@@ -225,15 +246,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
 
               {isDemoMode && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 uppercase shrink-0">
-                  {user.role === 'admin' ? 'Admin Demo' : 'Demo'}
+                  {user.role === 'admin' ? 'Admin' : 'Demo'}
                 </span>
               )}
             </NavLink>
 
             <button
               type="button"
-              onClick={logout}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/30 transition-colors"
+              onClick={handleSignOut}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/30 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>

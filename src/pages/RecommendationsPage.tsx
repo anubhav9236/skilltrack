@@ -7,6 +7,7 @@ import { CategoryBadge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { BookOpen, ExternalLink, Info, Sparkles } from 'lucide-react';
 import { formatDate } from '../lib/utils';
+import { safeHref } from '../lib/validation';
 
 export const RecommendationsPage: React.FC = () => {
   const {
@@ -132,15 +133,17 @@ export const RecommendationsPage: React.FC = () => {
                   >
                     {alreadyTracked ? 'In Your Tracker ✓' : 'Track Application'}
                   </Button>
-                  <a
-                    href={opportunity.applicationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-                  >
-                    <span>Official Link</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  {safeHref(opportunity.applicationUrl) && (
+                    <a
+                      href={safeHref(opportunity.applicationUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    >
+                      <span>Official Link</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
                 </div>
               </div>
             );

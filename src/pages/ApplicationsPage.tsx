@@ -11,6 +11,7 @@ import { ALL_APPLICATION_STATUSES, QuickStatusMenu } from '../components/opportu
 import { OpportunityForm } from '../components/opportunities/OpportunityForm';
 import { ApplicationStatus, Opportunity, OpportunityInput } from '../types/database';
 import { cn, formatDate, getDeadlineStatus } from '../lib/utils';
+import { safeHref } from '../lib/validation';
 import {
   Briefcase,
   Calendar as CalendarIcon,
@@ -68,7 +69,13 @@ export const ApplicationsPage: React.FC = () => {
           const text = `${opp.title} ${opp.organization} ${meta?.positionName || ''} ${meta?.companyName || ''} ${opp.notes || ''}`.toLowerCase();
           if (!text.includes(q)) return false;
         }
-        if (statusFilter !== 'All' && opp.status !== statusFilter) return false;
+        if (statusFilter !== 'All') {
+          const matchesNormalized =
+            opp.status === statusFilter ||
+            (statusFilter === 'Planning to Apply' && opp.status === 'Planning') ||
+            (statusFilter === 'Under Review' && opp.status === 'Shortlisted');
+          if (!matchesNormalized) return false;
+        }
         return true;
       })
       .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
@@ -286,9 +293,9 @@ export const ApplicationsPage: React.FC = () => {
                         Dates & History
                       </Button>
 
-                      {opp.applicationUrl && (
+                      {safeHref(opp.applicationUrl) && (
                         <a
-                          href={opp.applicationUrl}
+                          href={safeHref(opp.applicationUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 rounded-lg text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar';
 import { StatusBanner } from '../common/StatusBanner';
@@ -11,6 +11,16 @@ export const AppLayout: React.FC = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const { addOpportunity } = useOpportunities();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileSidebarOpen]);
 
   const handleCreateOpportunity = async (data: OpportunityInput) => {
     await addOpportunity(data);
@@ -18,6 +28,14 @@ export const AppLayout: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden transition-colors duration-200">
+      {/* Keyboard Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop Sidebar */}
       <div className="hidden lg:block shrink-0 h-full">
         <Sidebar />
@@ -25,7 +43,12 @@ export const AppLayout: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+        >
           <div
             className="fixed inset-0 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileSidebarOpen(false)}
@@ -45,19 +68,23 @@ export const AppLayout: React.FC = () => {
           onOpenAddModal={() => setIsAddModalOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-50 dark:bg-[#0B1120]">
-          <div className="max-w-7xl mx-auto space-y-6">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8 bg-slate-50 dark:bg-[#0B1120] focus:outline-none"
+        >
+          <div key={location.pathname} className="max-w-7xl mx-auto space-y-6 page-enter">
             <Outlet />
           </div>
 
-          <footer className="max-w-7xl mx-auto mt-12 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-            <p>© {new Date().getFullYear()} SkillTrack — Student Performance & Career Management Platform</p>
-            <nav className="flex flex-wrap items-center justify-center gap-4">
-              <Link to="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400">About</Link>
-              <Link to="/contact" className="hover:text-indigo-600 dark:hover:text-indigo-400">Contact</Link>
-              <Link to="/privacy-policy" className="hover:text-indigo-600 dark:hover:text-indigo-400">Privacy Policy</Link>
-              <Link to="/terms" className="hover:text-indigo-600 dark:hover:text-indigo-400">Terms</Link>
-              <Link to="/disclaimer" className="hover:text-indigo-600 dark:hover:text-indigo-400">Disclaimer</Link>
+          <footer className="max-w-7xl mx-auto mt-14 pt-6 border-t border-slate-200/90 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <p>© {new Date().getFullYear()} SkillTrack — Student Performance &amp; Career Management Platform</p>
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-4">
+              <Link to="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">About</Link>
+              <Link to="/contact" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Contact</Link>
+              <Link to="/privacy-policy" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Privacy Policy</Link>
+              <Link to="/terms" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Terms</Link>
+              <Link to="/disclaimer" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Disclaimer</Link>
             </nav>
           </footer>
         </main>

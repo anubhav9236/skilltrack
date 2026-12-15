@@ -8,6 +8,7 @@ import { OpportunityDetailsModal } from '../components/opportunities/Opportunity
 import { ALL_APPLICATION_STATUSES } from '../components/opportunities/QuickStatusMenu';
 import { ConfirmModal } from '../components/common/ConfirmModal';
 import { EmptyState } from '../components/common/EmptyState';
+import { CardGridSkeleton } from '../components/common/Skeleton';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
 import { CategoryBadge } from '../components/common/Badge';
@@ -35,6 +36,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { cn, formatDate } from '../lib/utils';
+import { safeHref } from '../lib/validation';
 
 const CATEGORIES: (OpportunityCategory | 'All')[] = ['All', ...ALL_OPPORTUNITY_CATEGORIES];
 
@@ -42,6 +44,7 @@ export const OpportunitiesPage: React.FC = () => {
   const {
     filteredOpportunities,
     opportunities,
+    loading,
     filters,
     setFilters,
     resetFilters,
@@ -395,15 +398,17 @@ export const OpportunitiesPage: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-1">
-                          <a
-                            href={item.applicationUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-2 rounded-lg text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"
-                            title="Official application source"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
+                          {safeHref(item.applicationUrl) && (
+                            <a
+                              href={safeHref(item.applicationUrl)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-lg text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"
+                              title="Official application source"
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                            </a>
+                          )}
                           <button
                             type="button"
                             onClick={() => setReportingItem(item)}
@@ -505,7 +510,9 @@ export const OpportunitiesPage: React.FC = () => {
             </div>
           </div>
 
-          {filteredOpportunities.length === 0 ? (
+          {loading ? (
+            <CardGridSkeleton count={6} />
+          ) : filteredOpportunities.length === 0 ? (
             <EmptyState
               title="No tracked opportunities found"
               description={

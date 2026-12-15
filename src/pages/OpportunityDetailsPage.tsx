@@ -6,6 +6,7 @@ import { SeoHead } from '../components/common/SeoHead';
 import { CategoryBadge, PriorityBadge, StatusBadge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { formatDate, getDeadlineStatus } from '../lib/utils';
+import { safeHref } from '../lib/validation';
 import {
   ArrowLeft,
   Bookmark,
@@ -131,9 +132,9 @@ export const OpportunityDetailsPage: React.FC = () => {
             ) : (
               <Button onClick={handleTrackCatalog}>Track in My Applications</Button>
             )}
-            {applicationUrl && (
+            {safeHref(applicationUrl) && (
               <a
-                href={applicationUrl}
+                href={safeHref(applicationUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"

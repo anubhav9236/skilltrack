@@ -3,6 +3,7 @@ import { Opportunity, ApplicationStatus } from '../../types/database';
 import { CategoryBadge, PriorityBadge } from '../common/Badge';
 import { QuickStatusMenu } from './QuickStatusMenu';
 import { formatDate, getDeadlineStatus, cn } from '../../lib/utils';
+import { safeHref } from '../../lib/validation';
 import {
   Bookmark,
   ExternalLink,
@@ -98,9 +99,9 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           />
 
           <div className="flex items-center gap-1">
-            {opportunity.applicationUrl && (
+            {safeHref(opportunity.applicationUrl) && (
               <a
-                href={opportunity.applicationUrl}
+                href={safeHref(opportunity.applicationUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"

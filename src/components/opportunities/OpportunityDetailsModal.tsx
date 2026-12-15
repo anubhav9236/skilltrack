@@ -5,6 +5,7 @@ import { Button } from '../common/Button';
 import { CategoryBadge, PriorityBadge } from '../common/Badge';
 import { QuickStatusMenu } from './QuickStatusMenu';
 import { formatDate, getDeadlineStatus, cn } from '../../lib/utils';
+import { safeHref } from '../../lib/validation';
 import {
   Building2,
   Calendar,
@@ -135,9 +136,9 @@ export const OpportunityDetailsModal: React.FC<OpportunityDetailsModalProps> = (
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <div className="flex flex-wrap items-center gap-2">
-            {opportunity.applicationUrl && (
+            {safeHref(opportunity.applicationUrl) && (
               <a
-                href={opportunity.applicationUrl}
+                href={safeHref(opportunity.applicationUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all shadow-lg shadow-indigo-600/20"

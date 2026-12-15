@@ -22,6 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { safeHref } from '../lib/validation';
 
 export const AdminPage: React.FC = () => {
   const {
@@ -73,13 +74,15 @@ export const AdminPage: React.FC = () => {
 
   const handleAddCatalog = (e: React.FormEvent) => {
     e.preventDefault();
+    const validUrl = safeHref(oppForm.applicationUrl);
+    if (!validUrl) return;
     const item: CatalogOpportunity = {
-      $id: 'cat-' + Date.now(),
+      $id: `cat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: oppForm.title.trim(),
       organization: oppForm.organization.trim(),
       category: oppForm.category,
       description: oppForm.description.trim(),
-      applicationUrl: oppForm.applicationUrl.trim(),
+      applicationUrl: validUrl,
       deadline: oppForm.deadline.trim() || 'Rolling',
       lastVerifiedDate: new Date().toISOString().split('T')[0],
       location: oppForm.location.trim() || 'Global',
@@ -106,13 +109,15 @@ export const AdminPage: React.FC = () => {
 
   const handleAddResource = (e: React.FormEvent) => {
     e.preventDefault();
+    const validUrl = safeHref(resForm.url);
+    if (!validUrl) return;
     const item: LearningResource = {
-      $id: 'res-' + Date.now(),
+      $id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: resForm.title.trim(),
       category: resForm.category,
       description: resForm.description.trim(),
       content: resForm.content.trim(),
-      url: resForm.url.trim(),
+      url: validUrl,
       sourceLabel: resForm.sourceLabel.trim(),
       licenseNote: resForm.licenseNote.trim(),
       difficulty: resForm.difficulty,

@@ -99,12 +99,13 @@ export const RegisterPage: React.FC = () => {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label htmlFor="reg-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Full Name
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="reg-name"
                   type="text"
                   required
                   placeholder="Alex Rivera"
@@ -116,12 +117,13 @@ export const RegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label htmlFor="reg-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="reg-email"
                   type="email"
                   required
                   placeholder="student@university.edu"
@@ -133,12 +135,13 @@ export const RegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label htmlFor="reg-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Password (min. 8 characters)
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="reg-password"
                   type="password"
                   required
                   placeholder="••••••••"
@@ -150,12 +153,13 @@ export const RegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label htmlFor="reg-confirm" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Confirm Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="reg-confirm"
                   type="password"
                   required
                   placeholder="••••••••"
@@ -204,6 +208,8 @@ export const RegisterPage: React.FC = () => {
       </div>
 
       <footer className="max-w-5xl w-full mx-auto px-4 pt-6 text-center text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-center gap-4">
+        <Link to="/welcome" className="hover:text-indigo-500">Home</Link>
+        <Link to="/pricing" className="hover:text-indigo-500">Pricing</Link>
         <Link to="/about" className="hover:text-indigo-500">About Us</Link>
         <Link to="/contact" className="hover:text-indigo-500">Contact</Link>
         <Link to="/privacy-policy" className="hover:text-indigo-500">Privacy Policy</Link>

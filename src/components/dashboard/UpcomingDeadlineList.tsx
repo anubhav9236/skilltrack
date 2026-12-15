@@ -26,7 +26,7 @@ export const UpcomingDeadlineList: React.FC<UpcomingDeadlineListProps> = ({
     <div className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <Clock className="w-4 h-4" />
             </div>
@@ -55,10 +55,11 @@ export const UpcomingDeadlineList: React.FC<UpcomingDeadlineListProps> = ({
             {upcoming.map((opp) => {
               const status = getDeadlineStatus(opp.deadline);
               return (
-                <div
+                <button
                   key={opp.$id}
+                  type="button"
                   onClick={() => onView(opp)}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-slate-200 dark:border-slate-800/80 transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                  className="w-full text-left p-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800/75 border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-300 dark:hover:border-indigo-700/50 transition-all flex items-center justify-between gap-3 group"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
@@ -73,14 +74,14 @@ export const UpcomingDeadlineList: React.FC<UpcomingDeadlineListProps> = ({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className={cn('px-2.5 py-1 rounded-full text-xs font-bold border block text-center', status.colorClass)}>
+                    <span className={cn('px-2.5 py-1 rounded-full text-[11px] font-bold border block text-center tabular-nums', status.colorClass)}>
                       {status.label}
                     </span>
-                    <span className="text-[11px] text-slate-500 block mt-1">
+                    <span className="text-[11px] text-slate-500 block mt-1 tabular-nums">
                       {formatDate(opp.deadline)}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

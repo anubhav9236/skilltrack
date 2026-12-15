@@ -15,6 +15,7 @@ interface AuthContextType {
   enterDemoMode: () => void;
   enterDemoAdminMode: () => void;
   updateUserName: (name: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
   clearError: () => void;
 }
 
@@ -232,6 +233,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser((prev) => (prev ? { ...prev, name: trimmed } : prev));
   };
 
+  const requestPasswordReset = async (email: string) => {
+    const trimmed = email.trim();
+    if (!trimmed) throw new Error('Please enter your email address.');
+    if (!isAppwriteConfigured()) {
+      throw new Error('Password recovery requires a live Appwrite project with email delivery configured.');
+    }
+    try {
+      await account.createRecovery(trimmed, `${window.location.origin}/login`);
+    } catch (err: any) {
+      throw new Error(
+        err?.message || 'Could not send recovery email. Ensure Appwrite SMTP/Messaging is configured.'
+      );
+    }
+  };
+
   const clearError = () => setError(null);
 
   return (
@@ -247,6 +263,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         enterDemoMode,
         enterDemoAdminMode,
         updateUserName,
+        requestPasswordReset,
         clearError,
       }}
     >

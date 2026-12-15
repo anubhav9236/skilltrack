@@ -22,6 +22,7 @@ export const PublicLayout: React.FC = () => {
           </Link>
 
           <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <Link to="/pricing" className="hover:text-indigo-600 dark:hover:text-indigo-400">Pricing</Link>
             <Link to="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400">About</Link>
             <Link to="/contact" className="hover:text-indigo-600 dark:hover:text-indigo-400">Contact</Link>
             <Link to="/privacy-policy" className="hover:text-indigo-600 dark:hover:text-indigo-400">Privacy</Link>
@@ -57,6 +58,7 @@ export const PublicLayout: React.FC = () => {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <p>© {new Date().getFullYear()} SkillTrack Educational Platform. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link to="/pricing" className="hover:text-indigo-600 dark:hover:text-indigo-400">Pricing</Link>
             <Link to="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400">About Us</Link>
             <Link to="/contact" className="hover:text-indigo-600 dark:hover:text-indigo-400">Contact Us</Link>
             <Link to="/privacy-policy" className="hover:text-indigo-600 dark:hover:text-indigo-400">Privacy Policy</Link>

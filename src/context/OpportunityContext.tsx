@@ -283,7 +283,13 @@ export const OpportunityProvider: React.FC<{ children: React.ReactNode }> = ({ c
           if (!matchesTitle && !matchesOrg && !matchesDesc && !matchesNotes) return false;
         }
         if (filters.category !== 'All' && item.category !== filters.category) return false;
-        if (filters.status !== 'All' && item.status !== filters.status) return false;
+        if (filters.status !== 'All') {
+          const matchesNormalized =
+            item.status === filters.status ||
+            (filters.status === 'Planning to Apply' && item.status === 'Planning') ||
+            (filters.status === 'Under Review' && item.status === 'Shortlisted');
+          if (!matchesNormalized) return false;
+        }
         if (filters.priority !== 'All' && item.priority !== filters.priority) return false;
         return true;
       })

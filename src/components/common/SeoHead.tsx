@@ -30,6 +30,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     updateMeta('meta[name="description"]', 'name', 'description', description);
     updateMeta('meta[property="og:title"]', 'property', 'og:title', fullTitle);
     updateMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    updateMeta('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
+    updateMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
 
     const canonicalUrl = `${BASE_URL}${canonicalPath}`;
     updateMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);

@@ -7,6 +7,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { LearningResource, LearningResourceCategory } from '../types/database';
 import { Bookmark, BookOpen, CheckCircle2, Clock, ExternalLink, Search } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { safeHref } from '../lib/validation';
 
 const RESOURCE_CATEGORIES: (LearningResourceCategory | 'All')[] = [
   'All',
@@ -196,15 +197,17 @@ export const ResourcesPage: React.FC = () => {
                       <Button size="sm" variant="outline" onClick={() => setActiveResource(res)}>
                         Read Guide
                       </Button>
-                      <a
-                        href={res.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                        title="Open external documentation"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
+                      {safeHref(res.url) && (
+                        <a
+                          href={safeHref(res.url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          title="Open external documentation"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -243,15 +246,17 @@ export const ResourcesPage: React.FC = () => {
               >
                 Mark as Completed
               </Button>
-              <a
-                href={activeResource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-              >
-                <span>Open Official Reference</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
+              {safeHref(activeResource.url) && (
+                <a
+                  href={safeHref(activeResource.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                >
+                  <span>Open Official Reference</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </div>
         )}

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { OpportunityProvider } from './context/OpportunityContext';
 import { StudentProvider } from './context/StudentContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -8,8 +8,10 @@ import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { AdminRoute } from './components/common/AdminRoute';
 import { AppLayout } from './components/layout/AppLayout';
 import { PublicLayout } from './components/layout/PublicLayout';
-import { Loader2 } from 'lucide-react';
+import { PageSkeleton } from './components/common/Skeleton';
 
+const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
+const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage').then((m) => ({ default: m.OpportunitiesPage })));
 const OpportunityDetailsPage = lazy(() => import('./pages/OpportunityDetailsPage').then((m) => ({ default: m.OpportunityDetailsPage })));
@@ -34,11 +36,17 @@ const TermsPage = lazy(() => import('./pages/legal/TermsPage').then((m) => ({ de
 const DisclaimerPage = lazy(() => import('./pages/legal/DisclaimerPage').then((m) => ({ default: m.DisclaimerPage })));
 
 const PageLoader: React.FC = () => (
-  <div className="min-h-[40vh] flex items-center justify-center text-slate-500 gap-2 text-sm">
-    <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
-    <span>Loading view...</span>
+  <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+    <PageSkeleton />
   </div>
 );
+
+const HomeEntry: React.FC = () => {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  if (!user) return <LandingPage />;
+  return <AppLayout />;
+};
 
 export function App() {
   return (
@@ -49,12 +57,19 @@ export function App() {
             <StudentProvider>
               <Suspense fallback={<PageLoader />}>
                 <Routes>
-                  {/* Public Auth Routes */}
+                  {/* Public Auth & Marketing Routes */}
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/welcome" element={<LandingPage />} />
 
-                  {/* Public Informational & Legal Routes */}
+                  {/* Root dynamically shows SaaS Landing Page to guests and Dashboard to authenticated users */}
+                  <Route path="/" element={<HomeEntry />}>
+                    <Route index element={<DashboardPage />} />
+                  </Route>
+
+                  {/* Public Informational, Pricing & Legal Routes */}
                   <Route element={<PublicLayout />}>
+                    <Route path="/pricing" element={<PricingPage />} />
                     <Route path="/about" element={<AboutPage />} />
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
@@ -65,7 +80,6 @@ export function App() {
                   {/* Protected Student Routes */}
                   <Route element={<ProtectedRoute />}>
                     <Route element={<AppLayout />}>
-                      <Route path="/" element={<DashboardPage />} />
                       <Route path="/performance" element={<PerformancePage />} />
                       <Route path="/opportunities" element={<OpportunitiesPage />} />
                       <Route path="/opportunities/:id" element={<OpportunityDetailsPage />} />

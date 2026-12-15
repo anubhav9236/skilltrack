@@ -4,6 +4,7 @@ import { useStudent } from '../context/StudentContext';
 import { SeoHead } from '../components/common/SeoHead';
 import { Button } from '../components/common/Button';
 import { CAREER_PATHS } from '../services/catalogData';
+import { isValidHttpUrl, safeHref } from '../lib/validation';
 import { GradingScale, StudentCertification, StudentProfileData, StudentProject } from '../types/database';
 import {
   Award,
@@ -31,12 +32,14 @@ export const ProfilePage: React.FC = () => {
   const [projDesc, setProjDesc] = useState('');
   const [projStack, setProjStack] = useState('');
   const [projUrl, setProjUrl] = useState('');
+  const [projError, setProjError] = useState<string | null>(null);
 
   // Certification inline form
   const [certTitle, setCertTitle] = useState('');
   const [certIssuer, setCertIssuer] = useState('');
   const [certDate, setCertDate] = useState('');
   const [certUrl, setCertUrl] = useState('');
+  const [certError, setCertError] = useState<string | null>(null);
 
   useEffect(() => {
     setForm(profile);
@@ -80,16 +83,24 @@ export const ProfilePage: React.FC = () => {
   };
 
   const addProject = () => {
-    if (!projTitle.trim()) return;
+    setProjError(null);
+    if (!projTitle.trim()) {
+      setProjError('Project title is required.');
+      return;
+    }
+    if (projUrl.trim() && !isValidHttpUrl(projUrl)) {
+      setProjError('Project URL must start with http:// or https://.');
+      return;
+    }
     const next: StudentProject = {
-      id: 'proj-' + Date.now(),
+      id: `proj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: projTitle.trim(),
       description: projDesc.trim(),
       techStack: projStack
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean),
-      url: projUrl.trim() || undefined,
+      url: safeHref(projUrl),
       completedDate: new Date().toISOString().split('T')[0],
     };
     const updated = { ...form, projects: [next, ...form.projects] };
@@ -108,13 +119,21 @@ export const ProfilePage: React.FC = () => {
   };
 
   const addCertification = () => {
-    if (!certTitle.trim() || !certIssuer.trim()) return;
+    setCertError(null);
+    if (!certTitle.trim() || !certIssuer.trim()) {
+      setCertError('Certification title and issuer are required.');
+      return;
+    }
+    if (certUrl.trim() && !isValidHttpUrl(certUrl)) {
+      setCertError('Credential URL must start with http:// or https://.');
+      return;
+    }
     const next: StudentCertification = {
-      id: 'cert-' + Date.now(),
+      id: `cert-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: certTitle.trim(),
       issuer: certIssuer.trim(),
       issueDate: certDate || new Date().toISOString().split('T')[0],
-      credentialUrl: certUrl.trim() || undefined,
+      credentialUrl: safeHref(certUrl),
     };
     const updated = { ...form, certifications: [next, ...form.certifications] };
     setForm(updated);
@@ -411,6 +430,7 @@ export const ProfilePage: React.FC = () => {
               Add
             </Button>
           </div>
+          {projError && <p className="sm:col-span-2 text-xs text-rose-500">{projError}</p>}
         </div>
 
         {form.projects.length === 0 ? (
@@ -446,9 +466,9 @@ export const ProfilePage: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                {p.url && (
+                {safeHref(p.url) && (
                   <a
-                    href={p.url}
+                    href={safeHref(p.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline mt-1"
@@ -502,6 +522,7 @@ export const ProfilePage: React.FC = () => {
               Add
             </Button>
           </div>
+          {certError && <p className="sm:col-span-2 lg:col-span-4 text-xs text-rose-500">{certError}</p>}
         </div>
 
         {form.certifications.length === 0 ? (
@@ -517,9 +538,9 @@ export const ProfilePage: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  {c.credentialUrl && (
+                  {safeHref(c.credentialUrl) && (
                     <a
-                      href={c.credentialUrl}
+                      href={safeHref(c.credentialUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
